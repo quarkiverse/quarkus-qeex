@@ -1,0 +1,6 @@
+name: quarkus-qeex
+title: Quarkus QEEX
+version: dev
+start_page: ROOT:index.adoc
+nav:
+  - modules/ROOT/nav.adoc
