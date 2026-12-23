@@ -1,0 +1,98 @@
+= Configuration and localization
+
+== Serve errors in multiple languages
+
+Add translated templates by error ID in `src/main/resources/application.properties`. Keep the method arguments available in each template. For languages that need a different argument order, Java's indexed placeholders such as `%2$s` and `%1$s` can reorder them.
+
+[source,properties]
+----
+qeex.messages[0].id=101
+qeex.messages[0].language.it=Cliente %s non trovato
+qeex.messages[0].language.fr=Client %s introuvable
+----
+
+QEEX first tries the custom `language` header, then the weighted preferences in `Accept-Language`. If neither matches, QEEX uses the bundle language. For a bundle that omits its language, `qeex.default.language` supplies the fallback.
+
+[source,bash]
+----
+# Use the Italian template
+curl -i -H 'Accept-Language: it' http://localhost:8080/customers/C001
+
+# Try German first, then use the French template for fr-CA
+curl -i -H 'Accept-Language: de, fr-CA;q=0.9, en;q=0.5' \
+  http://localhost:8080/customers/C001
+
+# Prefer the custom header and return Italian
+curl -i -H 'language: it' -H 'Accept-Language: fr' \
+  http://localhost:8080/customers/C001
+----
+
+The first request still returns HTTP 404 with ID `101`. Its body contains `"message":"Cliente C001 non trovato"` and `"language":"it"`. Language selection is scoped to the current request.
+
+== Format dates and decimal amounts
+
+QEEX passes the selected language to Java's formatter. A template can format `LocalDate` and `BigDecimal` arguments directly. For example, add this method to the English catalog and import `java.time.LocalDate` and `java.math.BigDecimal`.
+
+[source,java]
+----
+@QeexMessage(id = 104, code = 409, message = "Payment of %2$,.2f due on %1$tB %1$te, %1$tY")
+QeexWebException paymentDue(LocalDate dueDate, BigDecimal amount);
+----
+
+Add the Italian translation under an available index in `application.properties`.
+
+[source,properties]
+----
+qeex.messages[2].id=104
+qeex.messages[2].language.it=Pagamento di %2$,.2f in scadenza il %1$td %1$tB %1$tY
+----
+
+Call `errors.paymentDue(LocalDate.of(2026, 12, 6), new BigDecimal("1234.50"))`. Both locales return HTTP 409 with ID `104`.
+
+[options="header"]
+|===
+| Language | Message
+| `en` | Payment of 1,234.50 due on December 6, 2026
+| `it` | Pagamento di 1.234,50 in scadenza il 06 dicembre 2026
+|===
+
+`%2$,.2f` formats the second argument with grouping and two decimal places. `%1$tB` uses the full month name of the first argument. Each translation specifies its own date order. https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Formatter.html[Java Formatter reference].
+
+== Override errors in application.properties
+
+This example replaces the translation-only entry from the previous section. The first entry changes the status and wording for error `101`. The second changes just the wording for error `102`.
+
+[source,properties]
+----
+qeex.project=SHOP_PUBLIC
+
+qeex.messages[0].id=101
+qeex.messages[0].code=410
+qeex.messages[0].message=Customer %s is no longer available
+qeex.messages[0].language.it=Cliente %s non più disponibile
+qeex.messages[0].language.fr=Le client %s n’est plus disponible
+
+qeex.messages[1].id=102
+qeex.messages[1].message=Customer %s already belongs to account %s
+----
+
+[source,bash]
+----
+curl -i -H 'Accept-Language: it' http://localhost:8080/customers/C001
+----
+
+The response now uses HTTP 410, `projectName` is `SHOP_PUBLIC`, and the message is `Cliente C001 non più disponibile`. The ID is still `101`. The assignment endpoint keeps HTTP 409 because its configuration only supplies a `message`. The list index, such as `[0]`, identifies a configuration entry. Its `id` selects the error, so use one entry per ID across your application.
+
+== Configure unexpected errors
+
+QEEX supplies a fallback mapper for exceptions that reach it without a more specific mapper. Its default payload uses the application name (or `qeex.project` when configured), ID 100, HTTP 500, the message `Unexpected application error`, and language `en`. The application can override those fields.
+
+[source,properties]
+----
+qeex.default.id=900
+qeex.default.code=500
+qeex.default.message=Something went wrong while processing the request
+qeex.default.language=en
+----
+
+A bundle that omits its language can also use `qeex.default.language` for its catalog messages.

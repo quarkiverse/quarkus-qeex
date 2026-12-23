@@ -1,0 +1,92 @@
+= RFC 9457 Problem Details
+
+QEEX takes a declarative approach to Problem Details. Define the response with an annotation on a catalog method and let the generated bean produce RFC 9457-compatible JSON. https://datatracker.ietf.org/doc/html/rfc9457[RFC 9457 on the IETF Datatracker]
+
+For developers who prefer constructing problems through a builder API, the Quarkiverse extension offers `HttpProblem.builder()`. https://github.com/quarkiverse/quarkus-http-problem[quarkus-http-problem]
+
+The catalog method annotation determines the format whether you throw the exception, call `toResponse()`, or call `toJson()` directly.
+
+* `@QeexMessage` produces the original QEEX JSON format.
+* `@QeexProblemJson` produces RFC 9457 Problem Details. The method can declare `QeexProblemException` explicitly. Catalog methods that declare the shared return type `QeexWebException` continue to work.
+
+A catalog can contain methods that use either annotation. Import `@QeexProblemJson` from `io.quarkiverse.qeex.annotations` and `QeexProblemException` from `io.quarkiverse.qeex.exceptions`.
+
+[source,java]
+----
+@QeexProblemJson(
+    id = 105,
+    type = "https://api.example.com/problems/bad-hello",
+    status = 400,
+    title = "Bad hello request",
+    detail = "Invalid greeting: %s"
+)
+QeexProblemException badHello(String greeting);
+----
+
+The HTTP response uses `application/problem+json`. Its `status` matches the HTTP status, and `detail` supports the same formatting as a QEEX message. The `id` identifies the entry for configuration overrides. Clients identify the problem type using `type`. If omitted, `type` defaults to `about:blank` and QEEX uses the HTTP status phrase when a title is available from the standard status table. Use `instance` to identify a specific occurrence. Omitted values for `detail` and `instance` are left out of the response.
+
+Configure Problem Details separately from `qeex.messages`. The available override fields are `type`, `title`, `status`, `detail`, and `instance`. Use a stable `type` URI to preserve client compatibility. The `language.<tag>.title` and `language.<tag>.detail` fields select translated text. Use `extensions.<name>` to add string values to the JSON object.
+
+[source,properties]
+----
+qeex.problems[0].id=105
+qeex.problems[0].status=422
+qeex.problems[0].language.it.title=Saluto non valido
+qeex.problems[0].language.it.detail=Il saluto "%s" non è valido
+qeex.problems[0].extensions.hello=world
+----
+
+With `Accept-Language: it`, the response for `badHello("world")` uses HTTP 422 and `Content-Language: it`.
+
+[source,json]
+----
+{
+  "type": "https://api.example.com/problems/bad-hello",
+  "title": "Saluto non valido",
+  "status": 422,
+  "detail": "Il saluto \"world\" non è valido",
+  "language": "it",
+  "hello": "world"
+}
+----
+
+Problem Details responses carry `Content-Language`. The response also includes the JSON `language` field when the problem has templates for more than one language.
+
+== Throw a problem from an endpoint
+
+An endpoint can declare `throws Exception`. Quarkus selects the mapper using the actual exception instance, and `@QeexProblemJson` still determines the response format.
+
+[source,java]
+----
+@GET
+@Path("/hello")
+public void hello() throws Exception {
+    throw errors.badHello("world");
+}
+----
+
+This returns `application/problem+json` with HTTP 400 from the catalog annotation. With the override for error ID `105` shown above, the HTTP status and the JSON `status` field are both 422.
+
+The Java `throws` clause alone does not tell OpenAPI which catalog method supplies the error or which status and media type it returns.
+
+== Try it in the integration test app
+
+The demo catalog declares two `@QeexProblemJson` methods. The resource throws the first error and returns the second with `toResponse()`. https://github.com/quarkiverse/quarkus-qeex/blob/main/integration-tests/src/main/java/io/quarkiverse/qeex/exceptions/DemoErrors.java[DemoErrors.java] · https://github.com/quarkiverse/quarkus-qeex/blob/main/integration-tests/src/main/java/io/quarkiverse/qeex/service/rs/DemoResource.java[DemoResource.java]
+
+Build and start the demo from the repository root.
+
+[source,bash]
+----
+mvn verify
+java -jar integration-tests/target/quarkus-app/quarkus-run.jar
+----
+
+In another terminal, try both response paths.
+
+[source,bash]
+----
+curl -i -H 'Accept-Language: en' http://localhost:8080/errors/hello
+curl -i http://localhost:8080/errors/missing-greeting
+----
+
+The first request returns HTTP 422 with an English translation, an occurrence URI, and the `hello` extension member. Its catalog method declares HTTP 400, which the demo's configuration overrides. The second returns HTTP 404 with `type: about:blank` and omits the JSON `language` field. Both responses use `application/problem+json`. https://github.com/quarkiverse/quarkus-qeex/blob/main/integration-tests/src/main/resources/application.properties[Demo configuration]

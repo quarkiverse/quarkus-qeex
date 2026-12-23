@@ -1,0 +1,5 @@
+* xref:index.adoc[Getting started]
+* xref:configuration.adoc[Configuration and localization]
+* xref:problem-details.adoc[RFC 9457 Problem Details]
+* xref:openapi.adoc[OpenAPI integration]
+* xref:compatibility.adoc[Compatibility and migration]

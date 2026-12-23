@@ -1,7 +1,7 @@
 # Quarkus QEEX
 
 [![Build](https://github.com/quarkiverse/quarkus-qeex/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/quarkiverse/quarkus-qeex/actions/workflows/build.yml)
-[![GitHub release](https://img.shields.io/github/v/release/quarkiverse/quarkus-qeex)](https://github.com/quarkiverse/quarkus-qeex/releases/latest)
+[![Stable release](https://img.shields.io/github/v/release/queryabledev/quarkus-qeex)](https://github.com/queryabledev/quarkus-qeex/releases/tag/v1.1.0)
 [![Java 21](https://img.shields.io/badge/Java-21-blue)](#add-qeex-to-a-quarkus-4-project)
 [![Quarkus 4 baseline](https://img.shields.io/badge/Quarkus-4%20baseline-4695EB)](#add-qeex-to-a-quarkus-4-project)
 [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
@@ -10,8 +10,11 @@ Inspired by the typed message bundles in JBoss Logging Tools, QEEX brings that p
 
 Quarkus generates an injectable implementation for each catalog and registers the REST exception mappers at build time. Keep the error definitions in Java and use runtime configuration for project names, status overrides, and translations. QEEX is a standalone Quarkus REST extension, so projects can adopt it independently of Queryable's data filtering.
 
+The [Antora guide](docs/modules/ROOT/pages/index.adoc) covers the same setup and examples in separate pages. Preview the pages locally with `mvn -pl docs package`.
+
 **Contents**
 
+- [Latest stable release](#latest-stable-release)
 - [Add QEEX to a Quarkus 4 project](#add-qeex-to-a-quarkus-4-project)
   - [1. Define a catalog](#1-define-a-catalog)
   - [2. Inject and use the catalog](#2-inject-and-use-the-catalog)
@@ -30,6 +33,16 @@ Quarkus generates an injectable implementation for each catalog and registers th
 - [Catalogs in a separate Maven module](#catalogs-in-a-separate-maven-module)
 - [Migrating from the Queryable Maven plugin](#migrating-from-the-queryable-maven-plugin)
 
+## Latest stable release
+
+QEEX **1.1.0** is the latest stable release. Build it from its Git tag and use its original Maven coordinates `dev.queryable.qeex:quarkus-qeex:1.1.0`. The release guide shows the matching Java imports. [QEEX 1.1.0 release](https://github.com/queryabledev/quarkus-qeex/releases/tag/v1.1.0) · [Installation guide for 1.1.0](https://github.com/queryabledev/quarkus-qeex/tree/v1.1.0#add-qeex-to-a-quarkus-4-project)
+
+```bash
+git clone --branch v1.1.0 https://github.com/quarkiverse/quarkus-qeex.git
+cd quarkus-qeex
+mvn install
+```
+
 ## Add QEEX to a Quarkus 4 project
 
 The examples use Java 21 and Quarkus 4.0.2.1. Install QEEX from this repository into your local Maven repository.
@@ -38,13 +51,13 @@ The examples use Java 21 and Quarkus 4.0.2.1. Install QEEX from this repository 
 mvn install
 ```
 
-In your Quarkus application, keep the Quarkus 4 BOM and Maven plugin. Add the QEEX dependency to your application's `pom.xml`.
+The examples below use the current Quarkiverse coordinates. Keep your application's Quarkus BOM and Maven plugin, then add the dependency to your `pom.xml`. Replace `QEEX_VERSION` with the version in the root POM of the checkout you installed.
 
 ```xml
 <dependency>
     <groupId>io.quarkiverse.qeex</groupId>
     <artifactId>quarkus-qeex</artifactId>
-    <version>1.2.0-SNAPSHOT</version>
+    <version>QEEX_VERSION</version>
 </dependency>
 ```
 
