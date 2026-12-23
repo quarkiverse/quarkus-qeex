@@ -6,21 +6,14 @@ Quarkus generates an injectable implementation for each catalog and registers th
 
 == Install the extension
 
-The examples use Java 21 and Quarkus 4.0.2.1. Install QEEX from this repository into your local Maven repository.
-
-[source,bash]
-----
-mvn install
-----
-
-In your Quarkus application, keep the Quarkus 4 BOM and Maven plugin. Add the QEEX dependency to your application's `pom.xml` and replace `QEEX_VERSION` with the version you installed.
+The examples use Java 21 and Quarkus 4.0.2.1. Keep your application's Quarkus BOM and Maven plugin, then add the QEEX dependency from Maven Central to your `pom.xml`.
 
 [source,xml]
 ----
 <dependency>
     <groupId>io.quarkiverse.qeex</groupId>
     <artifactId>quarkus-qeex</artifactId>
-    <version>QEEX_VERSION</version>
+    <version>1.2.0</version>
 </dependency>
 ----
 
