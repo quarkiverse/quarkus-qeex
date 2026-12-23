@@ -35,5 +35,8 @@ jobs:
           java-version: '21'
           cache: maven
 
-      - name: Build and verify extension
-        run: mvn -B -ntp clean verify
+      - name: Build and test on Quarkus 4
+        run: mvn -B -ntp clean formatter:validate install
+
+      - name: Test the installed extension on Quarkus 3
+        run: mvn -B -ntp -f integration-tests/pom.xml -Dquarkus.version=3.40.2.1 clean verify

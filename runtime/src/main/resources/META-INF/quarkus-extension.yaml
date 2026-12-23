@@ -5,7 +5,7 @@ metadata:
     - qeex
     - rest
     - error-catalog
-  guide: https://queryable.dev/docs/getting-started.html#qeex
+  guide: https://github.com/quarkiverse/quarkus-qeex#readme
   categories:
     - web
   status: preview

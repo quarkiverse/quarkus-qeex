@@ -3,9 +3,9 @@
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>dev.queryable.qeex</groupId>
+        <groupId>io.quarkiverse.qeex</groupId>
         <artifactId>quarkus-qeex-parent</artifactId>
-        <version>1.1.0</version>
+        <version>1.2.0-SNAPSHOT</version>
     </parent>
     <artifactId>quarkus-qeex</artifactId>
     <name>Quarkus QEEX - Runtime</name>
@@ -20,8 +20,8 @@
             <artifactId>quarkus-rest</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.quarkus</groupId>
-            <artifactId>quarkus-jackson</artifactId>
+            <groupId>tools.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
@@ -44,6 +44,7 @@
                         </goals>
                         <configuration>
                             <deployment>${project.groupId}:${project.artifactId}-deployment:${project.version}</deployment>
+                            <requiresQuarkusCore>[3.40.2.1,)</requiresQuarkusCore>
                         </configuration>
                     </execution>
                 </executions>

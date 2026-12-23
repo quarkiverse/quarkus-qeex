@@ -1,7 +1,7 @@
 # Quarkus QEEX
 
-[![Build](https://github.com/queryabledev/quarkus-qeex/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/queryabledev/quarkus-qeex/actions/workflows/build.yml)
-[![GitHub release](https://img.shields.io/github/v/release/queryabledev/quarkus-qeex)](https://github.com/queryabledev/quarkus-qeex/releases/latest)
+[![Build](https://github.com/quarkiverse/quarkus-qeex/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/quarkiverse/quarkus-qeex/actions/workflows/build.yml)
+[![GitHub release](https://img.shields.io/github/v/release/quarkiverse/quarkus-qeex)](https://github.com/quarkiverse/quarkus-qeex/releases/latest)
 [![Java 21](https://img.shields.io/badge/Java-21-blue)](#add-qeex-to-a-quarkus-4-project)
 [![Quarkus 4 baseline](https://img.shields.io/badge/Quarkus-4%20baseline-4695EB)](#add-qeex-to-a-quarkus-4-project)
 [![Apache License 2.0](https://img.shields.io/badge/License-Apache%202.0-blue)](LICENSE)
@@ -16,7 +16,7 @@ Quarkus generates an injectable implementation for each catalog and registers th
   - [1. Define a catalog](#1-define-a-catalog)
   - [2. Inject and use the catalog](#2-inject-and-use-the-catalog)
   - [3. Run the application and call the endpoints](#3-run-the-application-and-call-the-endpoints)
-- [Use QEEX with Quarkus 3.40.1](#use-qeex-with-quarkus-3401)
+- [Use QEEX with Quarkus 3.40.2.1](#use-qeex-with-quarkus-34021)
 - [Build and run in native mode](#build-and-run-in-native-mode)
 - [Serve errors in multiple languages](#serve-errors-in-multiple-languages)
   - [Format dates and decimal amounts](#format-dates-and-decimal-amounts)
@@ -32,7 +32,7 @@ Quarkus generates an injectable implementation for each catalog and registers th
 
 ## Add QEEX to a Quarkus 4 project
 
-The examples use Java 21 and Quarkus 4.0.1. Install QEEX from this repository into your local Maven repository.
+The examples use Java 21 and Quarkus 4.0.2.1. Install QEEX from this repository into your local Maven repository.
 
 ```bash
 mvn install
@@ -42,9 +42,9 @@ In your Quarkus application, keep the Quarkus 4 BOM and Maven plugin. Add the QE
 
 ```xml
 <dependency>
-    <groupId>dev.queryable.qeex</groupId>
+    <groupId>io.quarkiverse.qeex</groupId>
     <artifactId>quarkus-qeex</artifactId>
-    <version>1.1.0</version>
+    <version>1.2.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -55,9 +55,9 @@ Create `src/main/java/org/acme/shop/CustomerErrors.java`.
 ```java
 package org.acme.shop;
 
-import dev.queryable.qeex.annotations.QeexExceptionBundle;
-import dev.queryable.qeex.annotations.QeexMessage;
-import dev.queryable.qeex.exceptions.QeexWebException;
+import io.quarkiverse.qeex.annotations.QeexExceptionBundle;
+import io.quarkiverse.qeex.annotations.QeexMessage;
+import io.quarkiverse.qeex.exceptions.QeexWebException;
 
 @QeexExceptionBundle(project = "SHOP", language = "en")
 public interface CustomerErrors {
@@ -80,7 +80,7 @@ Create `src/main/java/org/acme/shop/CustomerResource.java`. These demo endpoints
 ```java
 package org.acme.shop;
 
-import dev.queryable.qeex.exceptions.QeexWebException;
+import io.quarkiverse.qeex.exceptions.QeexWebException;
 import jakarta.inject.Inject;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
@@ -133,25 +133,15 @@ The first request returns HTTP 404 with the following JSON body. The second retu
 }
 ```
 
-## Use QEEX with Quarkus 3.40.1
+## Use QEEX with Quarkus 3.40.2.1
 
-QEEX 1.0.0 declares Quarkus 4 as its baseline. We also verified the same artifact on Quarkus 3.40.1 with Java 21 in JVM mode. The application builds and starts with its Quarkus 3 BOM, but QEEX error responses fail at runtime unless Jackson 3 is on the classpath.
+The same QEEX artifact is tested on Quarkus 3.40.2.1 and 4.0.2.1 with Java 21 in JVM mode. Keep your application's Quarkus BOM and use the QEEX dependency shown above. QEEX supplies its Jackson dependency transitively.
 
-Keep the QEEX dependency and add Jackson Databind 3.1.8 explicitly to your application's POM.
-
-```xml
-<dependency>
-    <groupId>tools.jackson.core</groupId>
-    <artifactId>jackson-databind</artifactId>
-    <version>3.1.8</version>
-</dependency>
-```
-
-With this dependency, the consumer passed five HTTP checks covering QEEX JSON, localized responses, RFC 9457 Problem Details, and unexpected errors. The extension descriptor still declares Quarkus 4, and CI currently uses Quarkus 4. See [Build and run in native mode](#build-and-run-in-native-mode) for the Quarkus 3.40.1 native check. Other Quarkus 3 releases remain unverified.
+To migrate from the previous repository's artifacts, change the Maven group ID and your QEEX imports from `dev.queryable.qeex` to `io.quarkiverse.qeex`.
 
 ## Build and run in native mode
 
-QEEX 1.0.0 passed seven HTTP checks on each of **Quarkus 4.0.1** and **Quarkus 3.40.1**. Both executables were built and tested on Linux ARM64 using Docker and Mandrel 25. The checks covered QEEX JSON, RFC 9457 Problem Details, headers, translations, and localized dates and decimals. The Quarkus 3.40.1 application included the [Jackson 3.1.8 dependency](#use-qeex-with-quarkus-3401).
+QEEX 1.0.0 passed seven HTTP checks on each of **Quarkus 4.0.1** and **Quarkus 3.40.1**. Both executables were built and tested on Linux ARM64 using Docker and Mandrel 25. The checks covered QEEX JSON, RFC 9457 Problem Details, headers, translations, and localized dates and decimals. That historical Quarkus 3.40.1 test used an explicit Jackson 3.1.8 dependency.
 
 List the locales your application uses in `src/main/resources/application.properties` before building the executable.
 
@@ -269,7 +259,7 @@ The catalog method annotation determines the format whether you throw the except
 - `@QeexMessage` produces the original QEEX JSON format.
 - `@QeexProblemJson` produces RFC 9457 Problem Details. The method can declare `QeexProblemException` explicitly. Catalog methods that declare the shared return type `QeexWebException` continue to work.
 
-A catalog can contain methods that use either annotation. Import `@QeexProblemJson` from `dev.queryable.qeex.annotations` and `QeexProblemException` from `dev.queryable.qeex.exceptions`.
+A catalog can contain methods that use either annotation. Import `@QeexProblemJson` from `io.quarkiverse.qeex.annotations` and `QeexProblemException` from `io.quarkiverse.qeex.exceptions`.
 
 ```java
 @QeexProblemJson(
@@ -327,7 +317,7 @@ The Java `throws` clause alone does not tell OpenAPI which catalog method suppli
 
 ### Try it in the integration test app
 
-The demo catalog declares two `@QeexProblemJson` methods. The resource throws the first error and returns the second with `toResponse()`. [DemoErrors.java](integration-tests/src/main/java/dev/queryable/qeex/exceptions/DemoErrors.java) · [DemoResource.java](integration-tests/src/main/java/dev/queryable/qeex/service/rs/DemoResource.java)
+The demo catalog declares two `@QeexProblemJson` methods. The resource throws the first error and returns the second with `toResponse()`. [DemoErrors.java](integration-tests/src/main/java/io/quarkiverse/qeex/exceptions/DemoErrors.java) · [DemoResource.java](integration-tests/src/main/java/io/quarkiverse/qeex/service/rs/DemoResource.java)
 
 Build and start the demo from the repository root.
 
@@ -347,7 +337,7 @@ The first request returns HTTP 422 with an English translation, an occurrence UR
 
 ## OpenAPI integration
 
-Starting in QEEX 1.1.0, when an application includes `quarkus-smallrye-openapi`, QEEX automatically adds catalog error responses to the OpenAPI document served by the application, typically at `/q/openapi`. Use the usual QEEX catalog annotations and REST endpoints. QEEX preserves responses already documented with `@APIResponse`. [Quarkus OpenAPI guide](https://quarkus.io/guides/openapi-swaggerui/)
+When an application includes `quarkus-smallrye-openapi`, QEEX automatically adds catalog error responses to the OpenAPI document served by the application, typically at `/q/openapi`. Use the usual QEEX catalog annotations and REST endpoints. QEEX preserves responses already documented with `@APIResponse`. [Quarkus OpenAPI guide](https://quarkus.io/guides/openapi-swaggerui/)
 
 ### Document errors from multiple branches
 
@@ -388,7 +378,7 @@ quarkus.index-dependency.shop-errors.artifact-id=shop-errors
 
 ## Migrating from the Queryable Maven plugin
 
-1. Add the extension dependency and update imports for `QeexExceptionBundle`, `QeexMessage`, and `QeexWebException` from `<groupId>.api.qeex` to `dev.queryable.qeex`. Keep the `annotations` and `exceptions` subpackages.
+1. Add the extension dependency and update imports for `QeexExceptionBundle`, `QeexMessage`, and `QeexWebException` from `<groupId>.api.qeex` to `io.quarkiverse.qeex`. Keep the `annotations` and `exceptions` subpackages.
 2. Keep the catalog interfaces and any application customizations. Remove the support classes and catalog `*Impl.java` files generated by the old goals.
 3. Remove calls to `queryable:qeexinstall` and `queryable:qeexsource` from your scripts and POM. Run your usual Quarkus build.
 4. If you still use a local `RsResponseService`, use the same QEEX branch in both `jsonErrorMessageResponse` and `jsonMessageResponse`.

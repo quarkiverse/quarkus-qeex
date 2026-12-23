@@ -1,0 +1,14 @@
+name: Quarkiverse Prepare Release
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prepare-release:
+    name: Prepare Release
+    uses: quarkiverse/.github/.github/workflows/prepare-release.yml@main
+    secrets: inherit
